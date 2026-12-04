@@ -189,3 +189,110 @@ Provide only the direct answer to what was asked.
                 "tool_call_id": call.id,
                 "content": tool_result
             })
+
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: Anthropic Claude API version of the generator.
+#
+# The app uses Groq by default (AIGenerator above). To use Claude instead:
+#   1. Uncomment `import anthropic` at the top of this file and the class below.
+#   2. In backend/rag_system.py, use ClaudeAIGenerator instead of AIGenerator
+#      (the import and constructor lines are there, commented out).
+#   3. In backend/config.py, switch ANTHROPIC_MODEL to the Claude model line.
+#   4. Put a Claude API key in .env: ANTHROPIC_API_KEY=sk-ant-...
+#
+# Same interface as AIGenerator, and it takes the same Groq/OpenAI-format tool
+# definitions from ToolManager, converting them to Claude's format itself, so
+# nothing else in the app has to change.
+#
+# Notes for current Claude models (claude-opus-5-5):
+#   - No `temperature` parameter: it is rejected with a 400.
+#   - Thinking is always on, so the full `response.content` (including thinking
+#     blocks) is sent back on each tool round, unchanged.
+#   - Forced tool_choice ("any"/"tool") is rejected; only "auto"/"none" are used.
+#   - `fallbacks: "default"` (beta) re-runs a request on another model if a
+#     safety classifier declines it. Remove `betas` and `extra_body` to opt out.
+#   - If the pinned SDK version rejects a parameter, upgrade it:
+#     uv add "anthropic>=1"
+# ---------------------------------------------------------------------------
+#
+# class ClaudeAIGenerator:
+#     """Handles interactions with Anthropic's Claude API for generating responses"""
+#
+#     SYSTEM_PROMPT = AIGenerator.SYSTEM_PROMPT
+#     MAX_TOOL_ROUNDS = AIGenerator.MAX_TOOL_ROUNDS
+#     FALLBACK_MESSAGE = AIGenerator.FALLBACK_MESSAGE
+#     REFUSAL_MESSAGE = "Sorry, I can't help with that request."
+#
+#     def __init__(self, api_key: str, model: str):
+#         self.client = anthropic.Anthropic(api_key=api_key)
+#         self.model = model
+#
+#     def generate_response(self, query: str,
+#                           conversation_history: Optional[str] = None,
+#                           tools: Optional[List] = None,
+#                           tool_manager=None) -> str:
+#         """Generate a response, running tool calls for up to MAX_TOOL_ROUNDS rounds."""
+#         system_content = (
+#             f"{self.SYSTEM_PROMPT}\n\nPrevious conversation:\n{conversation_history}"
+#             if conversation_history
+#             else self.SYSTEM_PROMPT
+#         )
+#
+#         params: Dict[str, Any] = {
+#             "model": self.model,
+#             "max_tokens": 16000,
+#             "system": system_content,
+#             "betas": ["server-side-fallback-2026-07-01"],
+#             "extra_body": {"fallbacks": "default"},
+#         }
+#         if tools:
+#             params["tools"] = [self._to_claude_tool(t) for t in tools]
+#             params["tool_choice"] = {"type": "auto"}
+#
+#         messages: List[Dict[str, Any]] = [{"role": "user", "content": query}]
+#
+#         for round_num in range(self.MAX_TOOL_ROUNDS + 1):
+#             # Last round: keep the tools defined (the history has tool_use blocks)
+#             # but don't allow new calls, so the model has to answer.
+#             if tools and round_num == self.MAX_TOOL_ROUNDS:
+#                 params["tool_choice"] = {"type": "none"}
+#
+#             response = self.client.beta.messages.create(messages=messages, **params)
+#
+#             if response.stop_reason == "refusal":
+#                 return self.REFUSAL_MESSAGE
+#             if response.stop_reason != "tool_use" or not tool_manager:
+#                 return self._text(response)
+#
+#             # Send the whole assistant turn back (thinking blocks included)
+#             messages.append({"role": "assistant", "content": response.content})
+#
+#             # All tool results go back together in one user message
+#             tool_results = [
+#                 {
+#                     "type": "tool_result",
+#                     "tool_use_id": block.id,
+#                     "content": tool_manager.execute_tool(block.name, **block.input),
+#                 }
+#                 for block in response.content
+#                 if block.type == "tool_use"
+#             ]
+#             messages.append({"role": "user", "content": tool_results})
+#
+#         return self.FALLBACK_MESSAGE
+#
+#     @staticmethod
+#     def _to_claude_tool(tool_def: Dict[str, Any]) -> Dict[str, Any]:
+#         """Convert a Groq/OpenAI tool definition to Claude's format."""
+#         fn = tool_def.get("function", tool_def)
+#         return {
+#             "name": fn["name"],
+#             "description": fn.get("description", ""),
+#             "input_schema": fn.get("parameters", {"type": "object", "properties": {}}),
+#         }
+#
+#     @staticmethod
+#     def _text(response) -> str:
+#         """Join the text blocks of a response (skips thinking blocks)."""
+#         return "".join(block.text for block in response.content if block.type == "text")

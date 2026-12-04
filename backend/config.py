@@ -8,9 +8,11 @@ load_dotenv()
 @dataclass
 class Config:
     """Configuration settings for the RAG system"""
-    # Anthropic API settings
+    # LLM API settings. ANTHROPIC_API_KEY holds a Groq key by default, or a
+    # Claude key when using ClaudeAIGenerator (see backend/ai_generator.py).
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
-    ANTHROPIC_MODEL: str = "openai/gpt-oss-120b" #"claude-sonnet-4-20250514"
+    ANTHROPIC_MODEL: str = "openai/gpt-oss-120b"  # Groq
+    # ANTHROPIC_MODEL: str = "claude-opus-5-5"    # Claude
     
     # Embedding model settings
     EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
