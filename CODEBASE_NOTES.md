@@ -395,5 +395,5 @@ Both run on `ubuntu-latest` with read-only repo permissions (`contents`, `pull-r
 
 ### Notes
 - The workflows use the **Claude** API via the OAuth token; this is independent of the app's own LLM provider (Groq, `GROQ_API_KEY` in `.env`).
-- Neither workflow runs the test suite; there is no CI for `uv run pytest` yet.
+- Tests run in a separate workflow, `tests.yml` ("Tests"): on every PR and on pushes to `main` it installs dependencies with `uv sync --locked` and runs the offline `uv run pytest` suite. It needs no secrets; live tests (`-m live`) stay skipped. The `all-MiniLM-L6-v2` embedding model is cached between runs.
 - `gh pr list` without `--repo` lists PRs on the upstream course repo this one was copied from; use `--repo prateekjain1607/starting-ragchatbot-codebase` for this repo.

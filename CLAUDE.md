@@ -59,7 +59,7 @@ On startup (`app.py` startup event) `RAGSystem.add_course_folder("../docs")` →
 
 ## GitHub Actions
 
-`.github/workflows/claude.yml` runs Claude when an issue or PR comment mentions `@claude`; `.github/workflows/claude-code-review.yml` auto-reviews every PR. Both authenticate with the repo secret `CLAUDE_CODE_OAUTH_TOKEN`. No workflow runs the tests. `gh` defaults to the upstream course repo, so pass `--repo prateekjain1607/starting-ragchatbot-codebase` for this repo's PRs.
+`.github/workflows/claude.yml` runs Claude when an issue or PR comment mentions `@claude`; `.github/workflows/claude-code-review.yml` auto-reviews every PR. Both authenticate with the repo secret `CLAUDE_CODE_OAUTH_TOKEN`. `.github/workflows/tests.yml` runs the offline `uv run pytest` suite on every PR and on pushes to `main` (no secrets; live tests stay skipped). `gh` defaults to the upstream course repo, so pass `--repo prateekjain1607/starting-ragchatbot-codebase` for this repo's PRs.
 
 ## Further reading
 
