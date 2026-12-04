@@ -31,8 +31,8 @@ uv run pytest -m live -s                                        # live tests: re
 
 ## Configuration
 
-- `.env` at the repo root (gitignored), loaded by `backend/config.py` via `python-dotenv`: `ANTHROPIC_API_KEY=...`
-- **The LLM provider is Groq, not Anthropic**, despite the names. `ANTHROPIC_API_KEY` must hold a Groq key and `ANTHROPIC_MODEL` is `openai/gpt-oss-120b`. A commented-out `ClaudeAIGenerator` at the bottom of `backend/ai_generator.py` (plus matching commented lines in `rag_system.py` and `config.py`) lets you switch to the Claude API by uncommenting it; the `anthropic` dependency is kept for that.
+- `.env` at the repo root (gitignored), loaded by `backend/config.py` via `python-dotenv`: `GROQ_API_KEY=...`
+- **The LLM provider is Groq.** `config.GROQ_API_KEY` / `config.GROQ_MODEL` (`openai/gpt-oss-120b`). A commented-out `ClaudeAIGenerator` at the bottom of `backend/ai_generator.py` (plus matching commented lines in `rag_system.py` and `config.py`) lets you switch to the Claude API by uncommenting it (it uses `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL`); the `anthropic` dependency is kept for that.
 
 ## Architecture
 

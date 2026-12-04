@@ -198,7 +198,7 @@ Provide only the direct answer to what was asked.
 #   1. Uncomment `import anthropic` at the top of this file and the class below.
 #   2. In backend/rag_system.py, use ClaudeAIGenerator instead of AIGenerator
 #      (the import and constructor lines are there, commented out).
-#   3. In backend/config.py, switch ANTHROPIC_MODEL to the Claude model line.
+#   3. In backend/config.py, uncomment ANTHROPIC_API_KEY and ANTHROPIC_MODEL.
 #   4. Put a Claude API key in .env: ANTHROPIC_API_KEY=sk-ant-...
 #
 # Same interface as AIGenerator, and it takes the same Groq/OpenAI-format tool

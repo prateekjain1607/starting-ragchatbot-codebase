@@ -17,9 +17,8 @@ Notes collected while setting up, debugging and exploring this project: how to r
 
 ### `.env`
 ```
-ANTHROPIC_API_KEY=gsk_your_groq_key_here
+GROQ_API_KEY=gsk_your_groq_key_here
 ```
-- The variable is still named `ANTHROPIC_API_KEY` because `backend/config.py` reads that name, but it must hold a **Groq** key.
 - One line, no spaces around `=`, no quotes. `.env` is gitignored.
 - The key is read once at startup; restart the server after changing it.
 
@@ -233,7 +232,7 @@ browser ──► app.py /api/query ──► RAGSystem.query ──► AIGenera
 
 | Setting | Value |
 |---|---|
-| `ANTHROPIC_MODEL` | `openai/gpt-oss-120b` (Groq) |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` (Groq) |
 | `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` |
 | `CHUNK_SIZE` | 800 characters |
 | `CHUNK_OVERLAP` | 100 characters |
@@ -371,6 +370,6 @@ render Markdown + Sources ◄──────
 - The browser shows only "Query failed"; real errors are in the server log.
 
 **Naming / leftovers**
-- `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` and comments like "Anthropic tool calling" now refer to Groq.
+- Comments like "Anthropic tool calling" now refer to Groq.
 - `main.py` is an unused stub; `DevStaticFiles` in `app.py` is defined but never used.
 - System prompt's "One search per query maximum" conflicts with the 3-round tool loop.

@@ -26,7 +26,7 @@ def rag(tmp_path_factory, sample_docs_dir):
     from rag_system import RAGSystem
 
     cfg = replace(real_config, CHROMA_PATH=str(tmp_path_factory.mktemp("rag_chroma")),
-                  ANTHROPIC_API_KEY="test-key")
+                  GROQ_API_KEY="test-key")
     with patch("ai_generator.Groq"):
         system = RAGSystem(cfg)
     courses, chunks = system.add_course_folder(str(sample_docs_dir))
@@ -156,7 +156,7 @@ LIVE_QUESTIONS = [
 
 
 @pytest.mark.live
-@pytest.mark.skipif(not real_config.ANTHROPIC_API_KEY, reason="no Groq key in .env")
+@pytest.mark.skipif(not real_config.GROQ_API_KEY, reason="no Groq key in .env")
 @pytest.mark.parametrize("question", LIVE_QUESTIONS)
 def test_live_content_question(question):
     from rag_system import RAGSystem

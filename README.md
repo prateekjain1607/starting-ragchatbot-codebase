@@ -30,7 +30,7 @@ This application is a full-stack web application that enables users to query cou
    
    Create a `.env` file in the root directory:
    ```bash
-   ANTHROPIC_API_KEY=your_anthropic_api_key_here
+   GROQ_API_KEY=your_groq_api_key_here
    ```
 
 ## Running the Application
