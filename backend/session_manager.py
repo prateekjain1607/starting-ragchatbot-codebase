@@ -59,3 +59,7 @@ class SessionManager:
         """Clear all messages from a session"""
         if session_id in self.sessions:
             self.sessions[session_id] = []
+
+    def delete_session(self, session_id: str):
+        """Remove a session and its history entirely (no-op if unknown)"""
+        self.sessions.pop(session_id, None)

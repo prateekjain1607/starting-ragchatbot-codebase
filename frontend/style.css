@@ -240,9 +240,143 @@ header h1 {
     margin-bottom: 0.25rem;
 }
 
-.sources-content {
-    padding: 0 0.5rem 0.25rem 1.5rem;
+.sources-count {
+    display: inline-block;
+    min-width: 1.25rem;
+    margin-left: 0.35rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--surface-hover);
+    color: var(--text-primary);
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.sources-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+    padding: 0 0.5rem 0.25rem;
+}
+
+.source-card {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 0.55rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
     color: var(--text-secondary);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+a.source-card:hover,
+a.source-card:focus-visible {
+    border-color: var(--primary-color);
+    background: var(--surface-hover);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+a.source-card:focus-visible {
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.source-num {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.source-card--nolink .source-num {
+    background: var(--surface-hover);
+}
+
+.source-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.3;
+}
+
+.source-group + .source-group {
+    margin-top: 0.75rem;
+}
+
+.source-group-title {
+    padding: 0 0.5rem 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.source-title {
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.source-meta {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.source-icon {
+    flex-shrink: 0;
+    opacity: 0.5;
+    transition: opacity 0.15s ease;
+}
+
+a.source-card:hover .source-icon {
+    opacity: 1;
+}
+
+/* Inline citation markers in answers */
+.message-content sup {
+    line-height: 0;
+}
+
+.citation {
+    display: inline-block;
+    min-width: 1.1rem;
+    margin: 0 0.1rem;
+    padding: 0.05rem 0.3rem;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.18);
+    border: 1px solid rgba(37, 99, 235, 0.45);
+    color: #93c5fd;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: super;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+a.citation:hover,
+a.citation:focus-visible {
+    background: var(--primary-color);
+    color: #fff;
+    outline: none;
 }
 
 /* Markdown formatting styles */
@@ -446,6 +580,7 @@ header h1 {
 }
 
 /* Sidebar Headers */
+.new-chat-button,
 .stats-header,
 .suggested-header {
     font-size: 0.875rem;
@@ -462,14 +597,24 @@ header h1 {
     letter-spacing: 0.5px;
 }
 
+.new-chat-button:focus,
 .stats-header:focus,
 .suggested-header:focus {
     color: var(--primary-color);
 }
 
+.new-chat-button:hover,
 .stats-header:hover,
 .suggested-header:hover {
     color: var(--primary-color);
+}
+
+/* <button> defaults that <summary> headers don't have */
+.new-chat-button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
 }
 
 .stats-header::-webkit-details-marker,

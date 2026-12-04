@@ -40,10 +40,18 @@ class QueryRequest(BaseModel):
     query: str
     session_id: Optional[str] = None
 
+class Source(BaseModel):
+    """A cited source; its position in the list is its citation number"""
+    label: str
+    course: str
+    lesson: Optional[int] = None
+    lesson_title: Optional[str] = None
+    url: Optional[str] = None
+
 class QueryResponse(BaseModel):
     """Response model for course queries"""
     answer: str
-    sources: List[str]
+    sources: List[Source]
     session_id: str
 
 class CourseStats(BaseModel):
@@ -71,6 +79,8 @@ async def query_documents(request: QueryRequest):
             session_id=session_id
         )
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/courses", response_model=CourseStats)
@@ -84,6 +94,12 @@ async def get_course_stats():
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/api/session/{session_id}")
+async def delete_session(session_id: str):
+    """Discard a conversation session's history (idempotent)"""
+    rag_system.session_manager.delete_session(session_id)
+    return {"status": "ok"}
 
 @app.on_event("startup")
 async def startup_event():

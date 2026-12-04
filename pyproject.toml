@@ -12,4 +12,18 @@ dependencies = [
     "uvicorn==0.35.0",
     "python-multipart==0.0.20",
     "python-dotenv==1.1.1",
+    "groq>=1.7.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+addopts = "-m 'not live'"
+markers = [
+    "live: calls the real Groq API and the real backend/chroma_db (run with -m live)",
 ]
