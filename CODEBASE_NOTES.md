@@ -1,6 +1,6 @@
 # Course Materials RAG Chatbot — Codebase Notes
 
-Notes collected while setting up, debugging and exploring this project: how to run it, the switch from Anthropic to Groq, the architecture, how documents are ingested, and how a query flows end to end.
+Notes collected while setting up, debugging and exploring this project: how to run it, the switch from Anthropic to Groq, the architecture, how documents are ingested, how a query flows end to end, and the Claude GitHub integration.
 
 ---
 
@@ -64,7 +64,7 @@ The project originally used Anthropic's Claude. It was switched to Groq (`openai
 | Tool result | user message with `tool_result` blocks | one `{"role": "tool", "tool_call_id": ...}` message per call |
 | Tool schema | `{name, description, input_schema}` | `{"type": "function", "function": {name, description, parameters}}` |
 
-### Files changed (uncommitted)
+### Files changed (committed in `a7389a1`)
 - `backend/ai_generator.py` — Groq client, OpenAI message format, multi-round tool loop (`MAX_TOOL_ROUNDS = 3`), `_append_tool_round` helper, `BadRequestError` fallback.
 - `backend/search_tools.py` — tool definition in OpenAI function format; `register_tool` reads `function.name`.
 - `backend/app.py` — traceback logging on query errors.
@@ -373,3 +373,27 @@ render Markdown + Sources ◄──────
 - Comments like "Anthropic tool calling" now refer to Groq.
 - `main.py` is an unused stub; `DevStaticFiles` in `app.py` is defined but never used.
 - System prompt's "One search per query maximum" conflicts with the 3-round tool loop.
+
+---
+
+## 7. GitHub integration (Claude Code Actions)
+
+Set up on 2026-12-04 with `/install-github-app` and merged into `main` via PR #1 (merge commit `8ebc9f5`). `groq-migration` was fast-forwarded to the same commit and pushed.
+
+### Setup steps
+1. The first `/install-github-app` run failed with `GitHub CLI is missing required permissions: workflow`. Fix: `gh auth refresh -h github.com -s repo,workflow` (interactive device login), then rerun.
+2. The installer was run twice, which created two identical branches (`add-claude-github-actions-<timestamp>`). The PR used one; the other was deleted from the remote.
+3. Repo secret `CLAUDE_CODE_OAUTH_TOKEN` was added by the installer (Settings → Secrets → Actions).
+
+### Workflows added (`.github/workflows/`)
+| File | Trigger | What it does |
+|---|---|---|
+| `claude.yml` ("Claude Code") | Issue/PR comment, PR review or review comment, or opened/assigned issue **containing `@claude`** | Runs `anthropics/claude-code-action@v1`, which follows the instruction in the comment. Can read CI results (`actions: read`). |
+| `claude-code-review.yml` ("Claude Code Review") | Every PR opened, updated (`synchronize`), reopened or marked ready for review | Runs the `code-review` plugin and posts findings as inline PR comments. |
+
+Both run on `ubuntu-latest` with read-only repo permissions (`contents`, `pull-requests`, `issues`: read) and authenticate with `secrets.CLAUDE_CODE_OAUTH_TOKEN`.
+
+### Notes
+- The workflows use the **Claude** API via the OAuth token; this is independent of the app's own LLM provider (Groq, `GROQ_API_KEY` in `.env`).
+- Neither workflow runs the test suite; there is no CI for `uv run pytest` yet.
+- `gh pr list` without `--repo` lists PRs on the upstream course repo this one was copied from; use `--repo prateekjain1607/starting-ragchatbot-codebase` for this repo.

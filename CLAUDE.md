@@ -57,6 +57,10 @@ On startup (`app.py` startup event) `RAGSystem.add_course_folder("../docs")` →
 - Two ChromaDB collections: `course_catalog` (one entry per course; used to resolve fuzzy course names like "MCP" to the full title, lessons stored as a JSON string in metadata) and `course_content` (one entry per chunk, filtered by `course_title` / `lesson_number`).
 - Only files ending in `.txt`, `.pdf` or `.docx` are loaded from `docs/`, but all are read as plain text — `.pdf`/`.docx` are not really supported. Don't put non-course files in `docs/`.
 
+## GitHub Actions
+
+`.github/workflows/claude.yml` runs Claude when an issue or PR comment mentions `@claude`; `.github/workflows/claude-code-review.yml` auto-reviews every PR. Both authenticate with the repo secret `CLAUDE_CODE_OAUTH_TOKEN`. No workflow runs the tests. `gh` defaults to the upstream course repo, so pass `--repo prateekjain1607/starting-ragchatbot-codebase` for this repo's PRs.
+
 ## Further reading
 
-`CODEBASE_NOTES.md` has detailed walkthroughs and Mermaid diagrams of the ingestion and query flows, plus the Anthropic → Groq migration notes.
+`CODEBASE_NOTES.md` has detailed walkthroughs and Mermaid diagrams of the ingestion and query flows, plus the Anthropic → Groq migration notes and the GitHub Actions setup.
